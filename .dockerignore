@@ -1,0 +1,10 @@
+# Send only what the image needs
+*
+!backend/src
+!frontend
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.env
+**/.env.*

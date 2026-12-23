@@ -11,6 +11,12 @@ Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosting platforms choose the port and pass it in PORT.
+if (builder.Configuration["PORT"] is { Length: > 0 } port)
+{
+    builder.WebHost.UseUrls($"http://+:{port}");
+}
+
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
@@ -43,6 +49,10 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
+
+// In production the API also serves the built frontend from wwwroot.
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.MapOpenApi();
 app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Maintenance Tickets API"));
