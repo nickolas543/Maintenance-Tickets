@@ -1,12 +1,14 @@
 # Maintenance Tickets: maintenance reports with a controlled workflow
 
+![Ticket board with a new ticket form and the Pending, In Progress and Resolved columns](docs/images/board.jpg)
+
 ## Hi, I'm Nickolas 👋
 
 I'm a systems engineer. I build websites, web systems and applications.
 
 This project is a maintenance ticket system I made for a technical challenge in a developer training program.
 
-> **Status:** the database and the API are finished and tested. The React frontend and the public deployment are next.
+> **Status:** the frontend, the API and the database work together locally. The public deployment is next.
 
 ---
 
@@ -15,6 +17,12 @@ This project is a maintenance ticket system I made for a technical challenge in 
 When an ATM, a UPS or a pipe fails, someone has to report it and someone has to fix it. This system replaces informal reports with tickets that follow a fixed path: **Pending → In Progress → Resolved**.
 
 A ticket cannot skip steps, and it cannot be resolved without a diagnosis. Every change is stored in a history that shows what happened, when and who did it.
+
+The interface is in Spanish. The code, the API and the documentation are in English.
+
+![Ticket detail with its diagnosis and full history](docs/images/ticket-detail.jpg)
+
+All the screenshots use sample data.
 
 ### Endpoints
 
@@ -51,12 +59,14 @@ returns `409 Conflict`:
 
 ## Features
 
+- **Ticket board**: a form to report a problem and three columns, one per status
+- **Drag and drop** to change the status, or a button in the ticket detail
 - **State machine**: only valid status changes are accepted
 - **Required diagnosis**: a ticket cannot be resolved without one
 - **Full history**: creation, status changes, comments and assignments are all recorded
 - **Operator assignment**: each ticket can be assigned to an operator
 - **Filters** by status and creation date
-- **Simulated notification** in the server log on every status change
+- **Simulated notification** on every status change, on screen and in the server log
 - **Clear errors**: invalid input returns a specific message, never a generic 500
 - **API documentation** generated with OpenAPI and shown in Swagger UI
 
@@ -65,6 +75,7 @@ returns `409 Conflict`:
 - **Checked twice.** The API validates each transition to give fast, clear errors. The stored procedure checks it again while the ticket row is locked, so two operators cannot apply conflicting changes at the same time.
 - **Status and history never disagree.** Each stored procedure writes both in one transaction.
 - **Least privilege.** The API database user can only read tables and execute stored procedures. It cannot write to a table directly.
+- **One source of truth for the rules.** The frontend does not decide which changes are valid. It sends the request and explains the answer of the API.
 - **Separated layers.** Controllers handle HTTP, services hold the business rules and repositories access the database.
 
 More detail in the design documents: [architecture](docs/architecture.md), [sequence diagrams](docs/sequence-diagram.md) and [data model](docs/data-model.md).
@@ -73,6 +84,7 @@ More detail in the design documents: [architecture](docs/architecture.md), [sequ
 
 | Layer | Technology | Why |
 | --- | --- | --- |
+| Frontend | React 19, TypeScript and Vite | Small reusable components, with types that match the API |
 | Backend | ASP.NET Core 10 (C#) | Strong typing, built-in dependency injection and OpenAPI support |
 | Data access | Dapper and MySqlConnector | Direct, readable calls to stored procedures |
 | Database | MySQL 8.4 | Foreign keys, `CHECK` constraints, row locks and stored procedures, with simple hosting |
@@ -90,13 +102,17 @@ backend/
     Infrastructure/    Database settings and error handling
   tests/               Unit tests and API smoke test
 database/              Schema, stored procedures, seed data and tests
+frontend/
+  src/api/             API client and error messages
+  src/hooks/           Loading of tickets and messages on screen
+  src/components/      Form, filters, board and ticket detail
 docs/                  Architecture, sequence diagrams and data model
 PROMPTS.md             AI prompts, a required deliverable of the challenge
 ```
 
 ## Run it locally
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and a running MySQL server, version 8.0.16 or later. Run every command from the root of the repository.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) 22.12 or later, and a running MySQL server, version 8.0.16 or later. Run every command from the root of the repository.
 
 **1. Create the database.** Open the MySQL client with an administrator account:
 
@@ -124,7 +140,16 @@ SOURCE database/03_seed.sql
 dotnet run --project backend/src/MaintenanceTickets.Api
 ```
 
-Open <http://localhost:5080/swagger> to try it.
+The API documentation is at <http://localhost:5080/swagger>.
+
+**4. Start the frontend** in another terminal.
+
+```shell
+npm install --prefix frontend
+npm run dev --prefix frontend
+```
+
+Open <http://localhost:5173>. There is no login: the operator selected at the top is the name that appears in the history.
 
 ### Run the tests
 
@@ -140,3 +165,14 @@ The other two are Bash scripts (on Windows, use Git Bash). The first needs the `
 MYSQL_ADMIN_CNF=/path/to/admin.cnf bash database/tests/stored_procedures_test.sh
 bash backend/tests/MaintenanceTickets.Tests/api_smoke_test.sh http://localhost:5080
 ```
+
+Check the frontend code:
+
+```shell
+npm run lint --prefix frontend
+npm run build --prefix frontend
+```
+
+## Credits
+
+The Fractal name and visual identity belong to Fractal, the author of the challenge.
