@@ -94,3 +94,20 @@ end-to-end tests.
 SeeCode diagram tool.)
 
 **Result:** three sequence diagrams made with SeeCode, with plain wording and the colors of the app.
+
+## 12. Update the list of links
+
+> [The previous list of links for the submission form] actualiza esto entonces
+
+*Translation: Update this, then.*
+
+**Result:** updated list with the new repository name.
+
+## 13. Improve the data model diagram
+
+> [Screenshot of the data model diagram on GitHub] ta feo hazlo como el diagrama de secuencia ese tipo
+> de diseño
+
+*Translation: It's ugly. Make it like the sequence diagram, with that type of design.*
+
+**Result:** data model diagram made with SeeCode, in the same style as the sequence diagrams.

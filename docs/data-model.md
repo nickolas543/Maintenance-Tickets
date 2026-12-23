@@ -1,50 +1,30 @@
 # Data model
 
-```mermaid
-erDiagram
-    OPERATORS |o--o{ TICKETS : "is assigned to"
-    TICKETS ||--|{ TICKET_HISTORY : "records"
+Each ticket keeps its own history: one ticket has many history entries, and every entry belongs to
+one ticket. Select the diagram to see it in full size.
 
-    OPERATORS {
-        int id PK
-        varchar full_name UK
-        datetime created_at
-    }
+![Data model: one operator can have many tickets, a ticket may have no operator, and one ticket has many history entries](images/data-model.svg)
 
-    TICKETS {
-        int id PK
-        varchar title
-        varchar asset_code
-        varchar description
-        enum status "PENDING, IN_PROGRESS, RESOLVED"
-        varchar diagnosis "Required when RESOLVED"
-        int assigned_operator_id FK "Nullable"
-        datetime created_at
-        datetime updated_at
-        datetime resolved_at "Nullable"
-    }
+**PK** is the primary key, **FK** a foreign key and **UQ** a unique value. Fields marked *optional*
+can be empty.
 
-    TICKET_HISTORY {
-        bigint id PK
-        int ticket_id FK
-        enum event_type "CREATED, STATUS_CHANGED, COMMENTED, ASSIGNED"
-        enum from_status "Nullable"
-        enum to_status "Nullable"
-        varchar comment "Nullable"
-        varchar actor_name
-        datetime created_at
-    }
-```
+## Tables
+
+- **`tickets`** holds the current state of each problem. Its status is `PENDING`, `IN_PROGRESS` or
+  `RESOLVED`.
+- **`ticket_history`** tells the story of a ticket: what happened, when and who did it. Each entry is
+  `CREATED`, `STATUS_CHANGED`, `COMMENTED` or `ASSIGNED`.
+- **`operators`** lists the people who solve the problems.
 
 ## Relationships
 
-- **Ticket (1) to History (N).** Every history row must belong to an existing ticket. The foreign
-  key uses `ON DELETE RESTRICT`, so a ticket cannot be deleted while it has history.
-- **Operator (0..1) to Ticket (N).** A ticket can be unassigned.
+- **One ticket, many history entries (1 to N).** A foreign key guarantees that no entry exists without
+  its ticket. It uses `ON DELETE RESTRICT`, so a ticket with history cannot be deleted.
+- **One operator, many tickets (0..1 to 0..N).** A ticket can wait without an operator, and an
+  operator can have no tickets.
 
-The foreign key guarantees that history never exists without a ticket. The opposite rule, that every
-ticket has at least one history row, is guaranteed by `sp_create_ticket`, which inserts both in one
-transaction.
+The database does not force a ticket to have history on its own. `sp_create_ticket` takes care of it
+by saving the ticket and its first entry in the same transaction.
 
 ## Integrity rules
 
