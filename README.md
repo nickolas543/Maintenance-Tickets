@@ -78,7 +78,7 @@ returns `409 Conflict`:
 - **One source of truth for the rules.** The frontend does not decide which changes are valid. It sends the request and explains the answer of the API.
 - **Separated layers.** Controllers handle HTTP, services hold the business rules and repositories access the database.
 
-More detail in the design documents: [architecture](docs/architecture.md), [sequence diagrams](docs/sequence-diagram.md) and [data model](docs/data-model.md).
+More detail in the design documents: [interface mockup](docs/mockup.md), [architecture](docs/architecture.md), [sequence diagrams](docs/sequence-diagram.md) and [data model](docs/data-model.md).
 
 ## Tech stack
 
@@ -107,7 +107,7 @@ frontend/
   src/api/             API client and error messages
   src/hooks/           Loading of tickets and messages on screen
   src/components/      Form, filters, board and ticket detail
-docs/                  Architecture, sequence diagrams and data model
+docs/                  Mockup, architecture, sequence diagrams and data model
 Dockerfile             Image with the frontend and the API
 PROMPTS.md             AI prompts, a required deliverable of the challenge
 ```

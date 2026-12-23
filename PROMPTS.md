@@ -129,3 +129,11 @@ application working end to end.*
 *Translation: Done, I created it.* (The Railway account.)
 
 **Result:** one container for the frontend and the API, deployed on Railway with a MySQL database.
+
+## 15. Create the interface mockup
+
+> Haz el mockup
+
+*Translation: Make the mockup.*
+
+**Result:** annotated mockup of the board, the ticket detail, the error messages and the phone view.
