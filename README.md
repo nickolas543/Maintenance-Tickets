@@ -182,7 +182,7 @@ The `Dockerfile` builds the frontend and the API into one image, so the whole ap
 | Variable | Value |
 | --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_NAME` | Where the MySQL database is |
-| `DB_USER`, `DB_PASSWORD` | The limited user created in the first step of the local setup |
+| `DB_USER`, `DB_PASSWORD` | A limited user like the one in the local setup, created with `'%'` instead of `'localhost'` so the container can connect |
 | `PORT` | Port to listen on. The image uses 8080 if it is not set |
 
 Load the three files in `database/` once before the first start. On Railway, the database has no public access: only the app can reach it.
