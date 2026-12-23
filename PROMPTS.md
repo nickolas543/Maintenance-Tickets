@@ -67,3 +67,20 @@ end-to-end tests.
 *Translation: OK, continue with day 2.*
 
 **Result:** React frontend connected to the API: ticket form, board, filters, ticket detail and history.
+
+## 9. Review the submission form
+
+> [The five links requested by the submission form: repository, deployed application, sequence
+> diagram, ERD and interface prototype] de todo eso q se puede hacer
+
+*Translation: Of all that, what can be done?*
+
+**Result:** list of the links that are ready and the ones still missing.
+
+## 10. Update the repository
+
+> ah actualiza los commits  en el github q aparezcvana
+
+*Translation: Update the commits on GitHub so that they show up.*
+
+**Result:** check that every commit is on GitHub, and this update of the prompt log.
