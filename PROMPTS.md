@@ -84,3 +84,13 @@ end-to-end tests.
 *Translation: Update the commits on GitHub so that they show up.*
 
 **Result:** check that every commit is on GitHub, and this update of the prompt log.
+
+## 11. Improve the sequence diagrams
+
+> https://github.com/Aryanutkarsh/SeeCode necesito que los diagrmas de sequencia se vean mas humanos
+> y profesionales
+
+*Translation: I need the sequence diagrams to look more human and professional.* (With a link to the
+SeeCode diagram tool.)
+
+**Result:** three sequence diagrams made with SeeCode, with plain wording and the colors of the app.

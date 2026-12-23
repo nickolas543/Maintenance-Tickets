@@ -1,78 +1,36 @@
-# Sequence analysis
+# Sequence diagrams
 
-## 1. Create a ticket
+These diagrams follow a ticket from the person who reports a problem to the operator who solves it.
+Solid arrows are requests and dashed arrows are answers. Select a diagram to see it in full size.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant UI as Frontend (React)
-    participant API as API (ASP.NET Core)
-    participant DB as Database (MySQL)
+## 1. Reporting a problem
 
-    User->>UI: Fill in title, asset and description
-    UI->>API: POST /api/tickets
-    API->>API: Validate request
-    alt Invalid input
-        API-->>UI: 400 Bad Request with field errors
-        UI-->>User: Show errors in the form
-    else Valid input
-        API->>DB: CALL sp_create_ticket
-        activate DB
-        DB->>DB: START TRANSACTION
-        DB->>DB: INSERT ticket as PENDING
-        DB->>DB: INSERT history event CREATED
-        DB->>DB: COMMIT
-        DB-->>API: New ticket id
-        deactivate DB
-        API-->>UI: 201 Created with the ticket
-        UI-->>User: Show the card in the Pending column
-    end
-```
+A user describes what is wrong. The ticket starts as **Pending**, and its history starts with it.
 
-## 2. Change the ticket status
+![Sequence diagram: the user fills in the form, the API checks the data, and sp_create_ticket saves the ticket and its first history entry in one transaction](images/sequence-create-ticket.svg)
 
-```mermaid
-sequenceDiagram
-    actor Operator
-    participant UI as Frontend (React)
-    participant API as API (ASP.NET Core)
-    participant DB as Database (MySQL)
+If a required field is missing, the process stops at step 3. The API answers `400 Bad Request` with
+the fields to correct, and nothing reaches the database.
 
-    Operator->>UI: Choose the next status
-    UI->>API: POST /api/tickets/{id}/transitions
-    API->>DB: Read the ticket
-    DB-->>API: Current status
-    API->>API: Check the state machine
-    alt Transition not allowed
-        API-->>UI: 409 Conflict
-        UI-->>Operator: Explain why it was rejected
-    else Resolving without a diagnosis
-        API-->>UI: 422 Unprocessable Entity
-        UI-->>Operator: Ask for the diagnosis
-    else Allowed by the API
-        API->>DB: CALL sp_transition_ticket
-        activate DB
-        DB->>DB: START TRANSACTION
-        DB->>DB: SELECT ticket FOR UPDATE
-        DB->>DB: Check the transition again
-        alt Status changed in the meantime
-            DB->>DB: ROLLBACK
-            DB-->>API: Error 50002
-            API-->>UI: 409 Conflict
-            UI-->>Operator: Ask to refresh the board
-        else Still valid
-            DB->>DB: UPDATE ticket status
-            DB->>DB: INSERT history event STATUS_CHANGED
-            DB->>DB: COMMIT
-            DB-->>API: Success
-            deactivate DB
-            API->>API: Send simulated notification
-            API-->>UI: 200 OK with the updated ticket
-            UI-->>Operator: Move the card and show a notification
-        end
-    end
-```
+## 2. Moving a ticket forward
 
-The transition is checked twice on purpose. The API check gives fast, clear errors. The check
-inside the stored procedure runs while the row is locked, so two operators acting at the same
-time cannot both apply a change based on the same old status.
+An operator starts the work, or resolves the ticket by explaining what was wrong.
+
+![Sequence diagram: the operator chooses the next status, the API checks that it is allowed, and sp_transition_ticket updates the status and the history in one transaction](images/sequence-change-status.svg)
+
+The change is checked twice, at steps 5 and 7. The first check gives a quick, clear answer. The
+second one runs while the ticket is locked, so two operators can never apply conflicting changes.
+
+## 3. When a change is not allowed
+
+There are two reasons to reject a change. In both cases the ticket and its history stay as they were.
+
+![Sequence diagram: the API rejects a change that skips a step or has no diagnosis, and the stored procedure rejects a change when another operator acted first](images/sequence-rejected-change.svg)
+
+- **It breaks a rule.** Going from Pending straight to Resolved returns `409 Conflict`. Resolving
+  without a diagnosis returns `422 Unprocessable Entity`.
+- **Someone else was faster.** The status changed between steps 3 and 8, so the stored procedure
+  refuses the change and the operator sees the current board.
+
+To keep the diagrams readable, they leave out one detail: after saving, the API reads the ticket
+again so that its answer always shows what is stored.
