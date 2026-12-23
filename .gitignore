@@ -1,0 +1,23 @@
+# Secrets and local data
+.env
+.env.*
+!.env.example
+.local/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tool settings
+.claude/
