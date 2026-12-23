@@ -111,3 +111,21 @@ SeeCode diagram tool.)
 *Translation: It's ugly. Make it like the sequence diagram, with that type of design.*
 
 **Result:** data model diagram made with SeeCode, in the same style as the sequence diagrams.
+
+## 14. Deploy the application
+
+> Enlace a la Aplicación Desplegada (URL Pública): Desarrollo desplegado. URL pública de la aplicación
+> funcionando de punta a punta.
+
+*Translation: Link to the deployed application (public URL): deployed development. Public URL of the
+application working end to end.*
+
+> espera mecesito crear algo?
+
+*Translation: Wait, do I need to create something?*
+
+> listo ya la cree
+
+*Translation: Done, I created it.* (The Railway account.)
+
+**Result:** one container for the frontend and the API, deployed on Railway with a MySQL database.

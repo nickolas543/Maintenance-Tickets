@@ -8,7 +8,7 @@ I'm a systems engineer. I build websites, web systems and applications.
 
 This project is a maintenance ticket system I made for a technical challenge in a developer training program.
 
-> **Status:** the frontend, the API and the database work together locally. The public deployment is next.
+**[Open the live app](https://maintenance-tickets.up.railway.app)** · [API documentation](https://maintenance-tickets.up.railway.app/swagger/index.html)
 
 ---
 
@@ -87,7 +87,8 @@ More detail in the design documents: [architecture](docs/architecture.md), [sequ
 | Frontend | React 19, TypeScript and Vite | Small reusable components, with types that match the API |
 | Backend | ASP.NET Core 10 (C#) | Strong typing, built-in dependency injection and OpenAPI support |
 | Data access | Dapper and MySqlConnector | Direct, readable calls to stored procedures |
-| Database | MySQL 8.4 | Foreign keys, `CHECK` constraints, row locks and stored procedures, with simple hosting |
+| Database | MySQL (tested on 8.4 and 9.7) | Foreign keys, `CHECK` constraints, row locks and stored procedures, with simple hosting |
+| Hosting | Docker and Railway | One container for the frontend and the API, with MySQL on a private network |
 | Tests | xUnit and Bash scripts | Fast rule tests, plus checks against a real database and API |
 
 ## Project structure
@@ -107,6 +108,7 @@ frontend/
   src/hooks/           Loading of tickets and messages on screen
   src/components/      Form, filters, board and ticket detail
 docs/                  Architecture, sequence diagrams and data model
+Dockerfile             Image with the frontend and the API
 PROMPTS.md             AI prompts, a required deliverable of the challenge
 ```
 
@@ -172,6 +174,18 @@ Check the frontend code:
 npm run lint --prefix frontend
 npm run build --prefix frontend
 ```
+
+## Deployment
+
+The `Dockerfile` builds the frontend and the API into one image, so the whole app has a single public URL. The image needs these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | Where the MySQL database is |
+| `DB_USER`, `DB_PASSWORD` | The limited user created in the first step of the local setup |
+| `PORT` | Port to listen on. The image uses 8080 if it is not set |
+
+Load the three files in `database/` once before the first start. On Railway, the database has no public access: only the app can reach it.
 
 ## Credits
 
