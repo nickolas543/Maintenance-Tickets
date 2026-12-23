@@ -43,3 +43,27 @@ end-to-end tests.
 *Translation: Yes, make the first commits and push them to GitHub.*
 
 **Result:** README and the first commits of the repository.
+
+## 6. Choose the repository visibility
+
+> Público (Recomendado)
+
+*Translation: Public (Recommended).* (Answer to: "Shall I create the repository as public or private?")
+
+**Result:** public repository on GitHub.
+
+## 7. Check the progress
+
+> q dia hiciste?¡
+
+*Translation: Which day have you done?*
+
+**Result:** progress summary against the challenge deadlines.
+
+## 8. Build the frontend
+
+> bueno sige con el dia 2
+
+*Translation: OK, continue with day 2.*
+
+**Result:** React frontend connected to the API: ticket form, board, filters, ticket detail and history.
